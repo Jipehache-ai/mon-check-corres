@@ -7,6 +7,7 @@ export interface GenerateOptions {
   style: string;
   angle?: string;
   localization?: string;
+  ledeLocalization?: string;
 }
 
 export async function generateContent(

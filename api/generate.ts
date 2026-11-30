@@ -22,15 +22,16 @@ export default async function handler(
 
   try {
     const {
-      mode,
-      userText,
-      contentType,
-      articleType,
-      objective,
-      style,
-      angle,
-      localization
-    } = req.body;
+  mode,
+  userText,
+  contentType,
+  articleType,
+  objective,
+  style,
+  angle,
+  localization,
+  ledeLocalization
+} = req.body;
 
     if (!userText || typeof userText !== 'string') {
       return res.status(400).json({
@@ -62,20 +63,24 @@ export default async function handler(
         : 'Journalistique';
 
     const safeAngle =
-      typeof angle === 'string'
-        ? angle
-        : '';
+  typeof angle === 'string'
+    ? angle
+    : '';
 
-        const safeLocalization =
+const safeLocalization =
   typeof localization === 'string'
     ? localization.trim()
     : '';
 
-    let prompt = '';
+const safeLedeLocalization =
+  typeof ledeLocalization === 'string'
+    ? ledeLocalization.trim()
+    : '';
 
-    if (safeMode === 'analyze') {
+let prompt = '';
 
-      prompt = `
+if (safeMode === 'analyze') {
+  prompt = `
 Tu es un assistant éditorial expert pour un média web français.
 
 Tu dois ANALYSER une matière journalistique.
@@ -226,8 +231,13 @@ INCORRECT :
 CORRECT :
 "Un nouvel équipement annoncé près de Nantes"
 
-Le titre doit comporter moins de 120 caractères,
-espaces compris.
+Le titre doit comporter entre 120 et 140 caractères,
+espaces compris, bornes incluses.
+
+Un titre de moins de 120 caractères est interdit.
+Un titre de plus de 140 caractères est interdit.
+
+Cette contrainte est impérative.
 
 CONTRAINTE DE LOCALISATION DU TITRE :
 
@@ -263,15 +273,29 @@ INCORRECT :
 CORRECT :
 "Un nouvel équipement annoncé près de Nantes"
 
-Le titre doit comporter moins de 120 caractères,
-espaces compris.
+Le titre doit comporter entre 120 et 140 caractères,
+espaces compris, bornes incluses.
+
+Un titre de moins de 120 caractères est interdit.
+Un titre de plus de 140 caractères est interdit.
+
+Cette contrainte est impérative.
 
 IMPORTANT :
 
 Cet angle doit guider la construction de l'article,
 mais tu ne dois jamais ajouter de faits absents de la source.
 
-CONTRAINTE DE LOCALISATION DU CHAPEAU :
+
+FORMULATION GÉOGRAPHIQUE IMPOSÉE :
+
+${safeLedeLocalization}
+
+Cette formulation doit apparaître au début du chapeau.
+Reprends-la exactement, sans modifier la préposition,
+l'article ou le nom de la commune.
+
+Ne tente pas de reformuler cette localisation.
 
 Le chapeau doit mentionner assez tôt le nom exact de la commune
 principale concernée, suivi immédiatement de :

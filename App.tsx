@@ -153,6 +153,7 @@ const resultString = await generateContent({
   style,
   angle: result.analysis.angle,
   localization: localization.label,
+  ledeLocalization: localization.ledeLabel,
 });
 
       const article = JSON.parse(resultString);
@@ -168,13 +169,16 @@ const localizationIsCorrect =
   !localization.label || title.endsWith(localization.label);
 
 const titleIsValid =
-  titleLength < 120 &&
+  titleLength >= 120 &&
+  titleLength <= 140 &&
   localizationIsCorrect;
 
 if (!titleIsValid) {
   setError(
     `Titre à corriger : ${titleLength} caractères. ` +
-    `La localisation doit apparaître exactement à la fin du titre.`
+    `Titre à corriger : ${titleLength} caractères. ` +
+    `Le titre doit comporter entre 120 et 140 caractères ` +
+    `et la localisation doit apparaître exactement à la fin.`
   );
 }
 
@@ -645,10 +649,10 @@ ${analysis.vigilance.join('\n')}`;
                       label="Titre"
                       value={result.article.title}
                       isReadOnly
-                      maxLength={120}
+                      maxLength={140}
                     />
                     <div style={{ fontSize: '12px', color: '#666', marginTop: '4px' }}>
-  Titre : {result.article.title.length} / 119 caractères
+  Titre : {result.article.title.length} / 140 caractères (minimum 120)
 </div>
 
                     {/* CHAPEAU */}
