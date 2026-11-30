@@ -62,11 +62,7 @@ export default async function handler(
         ? style
         : 'Journalistique';
 
-    const safeAngle =
-  typeof angle === 'string'
-    ? angle
-    : '';
-
+    
 const safeLocalization =
   typeof localization === 'string'
     ? localization.trim()
